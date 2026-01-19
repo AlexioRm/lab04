@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Laboratorio 04 - React Router Contact Manager</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { 
+      font-family: Arial; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+      padding: 20px; margin: 0; 
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    header { background: #4a90e2; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+    nav { 
+      display: flex; gap: 20px; padding: 15px; 
+      background: #f5f5f5; margin-bottom: 20px; 
+      border-radius: 8px; justify-content: center; 
+    }
+    .nav-link { 
+      text-decoration: none; color: #333; 
+      padding: 8px 16px; border-radius: 6px; 
+      transition: all 0.3s; font-weight: 500; 
+    }
+    .nav-link:hover, .nav-active { 
+      background: #4a90e2; color: white; 
+    }
+    .contact-list { display: flex; flex-direction: column; gap: 15px; }
+    .contact-item { 
+      padding: 15px; border: 1px solid #ddd; 
+      border-radius: 8px; cursor: pointer; 
+      transition: all 0.2s; background: white; 
+    }
+    .contact-item:hover { 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+      transform: translateY(-2px); 
+    }
+    .detail-container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .back-btn { 
+      display: inline-block; margin-bottom: 20px; 
+      color: #4a90e2; text-decoration: none; 
+      font-weight: bold; 
+    }
+    .not-found { text-align: center; padding: 50px; color: #666; }
+    h1, h2 { color: #333; }
+    p { color: #666; margin: 10px 0; }
+    .contact-name { color: #4a90e2; font-size: 28px; margin: 0 0 15px 0; }
+    .nav-btns { display: flex; gap: 10px; margin-top: 20px; }
+    .nav-btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; color: white; }
+    .prev-btn { background: #6c757d; }
+    .next-btn { background: #007bff; }
+    .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    // === LABORATORIO 04 - React Router SIMULADO ===
+    
+    // Simular React Router con useState para pathname
+    function useRouter() {
+      const [pathname, setPathname] = React.useState('/');
+      
+      const navigate = (path) => {
+        setPathname(path);
+        window.history.pushState({}, '', path);
+      };
+      
+      const useParams = () => {
+        if (pathname.startsWith('/contact/')) {
+          return { id: pathname.split('/contact/')[1] };
+        }
+        return {};
+      };
+      
+      return { pathname, navigate, useParams };
+    }
+
+    // PARTE 1.3 - Páginas
+    function HomePage() {
+      const contacts = [
+        { id: 1, name: "Ana García", phone: "555-1234", email: "ana@email.com" },
+        { id: 2, name: "Carlos López", phone: "555-5678", email: "carlos@email.com" },
+        { id: 3, name: "María Torres", phone: "555-9012", email: "maria@email.com" }
+      ];
+      
+      const { navigate } = useRouter();
+      
+      return (
+        <div>
+          <h1>📱 Mis Contactos</h1>
+          <p>Bienvenido a tu agenda de contactos</p>
+          <div className="contact-list">
+            {contacts.map(contact => (
+              <div 
+                key={contact.id} 
+                className="contact-item"
+                onClick={() => navigate(`/contact/${contact.id}`)}
+              >
+                <h3>{contact.name}</h3>
+                <p>📞 {contact.phone}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function AboutPage() {
+      return (
+        <div>
+          <h1>ℹ️ Acerca de Contact Manager</h1>
+          <p><strong>Contact Manager v1.0</strong></p>
+          <p>Módulo 1 Code 301 - Enter Tech School</p>
+          <p>Desarrollado con React Router para navegación SPA</p>
+        </div>
+      );
+    }
+
+    function ContactDetailPage() {
+      const { id } = useRouter().useParams();
+      const { navigate } = useRouter();
+      
+      const contacts = [
+        { id: 1, name: "Ana García", phone: "555-1234", email: "ana@email.com" },
+        { id: 2, name: "Carlos López", phone: "555-5678", email: "carlos@email.com" },
+        { id: 3, name: "María Torres", phone: "555-9012", email: "maria@email.com" }
+      ];
+      
+      const contact = contacts.find(c => c.id === Number(id));
+      
+      if (!contact) {
+        return (
+          <div className="not-found">
+            <h1>404 - Contacto no encontrado</h1>
+            <p>El contacto con ID {id} no existe</p>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="back-btn">
+              ← Volver al inicio
+            </a>
+          </div>
+        );
+      }
+      
+      const prevId = contacts[contacts.indexOf(contact) - 1]?.id;
+      const nextId = contacts[contacts.indexOf(contact) + 1]?.id;
+      
+      return (
+        <div className="detail-container">
+          <a href="#" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="back-btn">
+            ← Volver a Contactos
+          </a>
+          <h1 className="contact-name">{contact.name}</h1>
+          <p><strong>📞 Teléfono:</strong> {contact.phone}</p>
+          <p><strong>📧 Email:</strong> {contact.email}</p>
+          
+          <div className="nav-btns">
+            <button 
+              className="nav-btn prev-btn" 
+              onClick={() => prevId && navigate(`/contact/${prevId}`)}
+              disabled={!prevId}
+            >
+              ← Anterior
+            </button>
+            <button 
+              className="nav-btn next-btn" 
+              onClick={() => nextId && navigate(`/contact/${nextId}`)}
+              disabled={!nextId}
+            >
+              Siguiente →
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    function NotFoundPage() {
+      const { navigate } = useRouter();
+      const [countdown, setCountdown] = React.useState(5);
+      
+      React.useEffect(() => {
+        if (countdown > 0) {
+          const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+          return () => clearTimeout(timer);
+        } else {
+          navigate('/');
+        }
+      }, [countdown, navigate]);
+      
+      return (
+        <div className="not-found">
+          <h1>404 - Página no encontrada</h1>
+          <p>Redirigiendo al inicio en <strong>{countdown}</strong>...</p>
+          <a href="#" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="back-btn">
+            ← Ir al inicio ahora
+          </a>
+        </div>
+      );
+    }
+
+    // PARTE 2.1 - Navbar
+    function Navbar() {
+      const { pathname, navigate } = useRouter();
+      
+      return (
+        <nav>
+          <a href="#" onClick={(e) => { e.preventDefault(); navigate('/'); }} 
+             className={`nav-link ${pathname === '/' ? 'nav-active' : ''}`}>
+            🏠 Home
+          </a>
+          <a href="#" onClick={(e) => { e.preventDefault(); navigate('/about'); }} 
+             className={`nav-link ${pathname === '/about' ? 'nav-active' : ''}`}>
+            ℹ️ About
+          </a>
+        </nav>
+      );
+    }
+
+    // PARTE 1.2 - App con Routes
+    function App() {
+      const { pathname } = useRouter();
+      
+      let PageComponent;
+      if (pathname === '/') PageComponent = HomePage;
+      else if (pathname === '/about') PageComponent = AboutPage;
+      else if (pathname.startsWith('/contact/')) PageComponent = ContactDetailPage;
+      else PageComponent = NotFoundPage;
+      
+      return (
+        <div className="container">
+          <header>
+            <h1>📱 Contact Manager Router</h1>
+            <p>Navegación SPA con React Router</p>
+          </header>
+          <Navbar />
+          <PageComponent />
+          <p style={{ textAlign: 'center', color: '#999', marginTop: '40px', fontSize: '12px' }}>
+            URL actual: <strong>{pathname}</strong>
+          </p>
+        </div>
+      );
+    }
+
+    // Interceptar cambios de URL
+    window.addEventListener('popstate', () => {
+      const path = window.location.pathname || '/';
+      // Simular cambio de pathname (en hook useRouter)
+    });
+
+    // Renderizar
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
